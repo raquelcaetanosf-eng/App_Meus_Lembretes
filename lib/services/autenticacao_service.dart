@@ -16,16 +16,14 @@ class AutenticacaoService {
   // Solicita autenticação antes de acessar os relatos.
   Future<bool> autenticar() async {
     try {
-      final bool dispositivoSuportado =
-          await dispositivoSuportaAutenticacao();
+      final bool dispositivoSuportado = await dispositivoSuportaAutenticacao();
 
       if (!dispositivoSuportado) {
         return false;
       }
 
       final bool autenticado = await _auth.authenticate(
-        localizedReason:
-            'Confirme sua identidade para acessar seus lembretes.',
+        localizedReason: 'Confirme sua identidade para acessar seus lembretes.',
         biometricOnly: false,
         persistAcrossBackgrounding: true,
       );

@@ -32,7 +32,7 @@ class DatabaseHelper {
     // Caso ele ainda não exista, o SQLite irá criá-lo.
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -43,6 +43,7 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE relatos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        titulo TEXT NOT NULL,
         texto TEXT NOT NULL,
         criado_em TEXT NOT NULL,
         caminho_foto TEXT,
@@ -50,64 +51,57 @@ class DatabaseHelper {
       )
     ''');
   }
-  Future<void> _upgradeDB(
-  Database db,
-  int oldVersion,
-  int newVersion,
-) async {
-  if (oldVersion < 2) {
-    await db.execute(
-      'ALTER TABLE relatos ADD COLUMN caminho_foto TEXT',
-    );
 
-    await db.execute(
-      'ALTER TABLE relatos ADD COLUMN caminho_video TEXT',
-    );
+  // Atualiza a estrutura do banco de dados sem excluir
+  // os registros cadastrados anteriormente.
+  Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
+    // Versão 2: inclusão dos campos de mídia.
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE relatos ADD COLUMN caminho_foto TEXT');
+
+      await db.execute('ALTER TABLE relatos ADD COLUMN caminho_video TEXT');
+    }
+
+    // Versão 3: inclusão do título do relato.
+    if (oldVersion < 3) {
+      await db.execute(
+        "ALTER TABLE relatos ADD COLUMN titulo TEXT NOT NULL DEFAULT 'Sem título'",
+      );
+    }
   }
-}
 
   // Insere um novo relato no banco de dados.
   Future<int> inserirRelato(Relato relato) async {
     final db = await database;
 
-    return await db.insert(
-      'relatos',
-      relato.toMap(),
-    );
+    return await db.insert('relatos', relato.toMap());
   }
 
   // Busca todos os relatos cadastrados.
   Future<List<Relato>> buscarRelatos() async {
     final db = await database;
 
-    final resultado = await db.query(
-      'relatos',
-      orderBy: 'criado_em DESC',
-    );
+    final resultado = await db.query('relatos', orderBy: 'criado_em DESC');
 
-    return resultado
-        .map((map) => Relato.fromMap(map))
-        .toList();
+    return resultado.map((map) => Relato.fromMap(map)).toList();
   }
+
   // Exclui um relato pelo id.
-Future<int> excluirRelato(int id) async {
-  final db = await database;
+  Future<int> excluirRelato(int id) async {
+    final db = await database;
 
-  return await db.delete(
-    'relatos',
-    where: 'id = ?',
-    whereArgs: [id],
-  );
-}
-// Atualiza o texto de um relato existente.
-Future<int> atualizarRelato(Relato relato) async {
-  final db = await database;
+    return await db.delete('relatos', where: 'id = ?', whereArgs: [id]);
+  }
 
-  return await db.update(
-    'relatos',
-    relato.toMap(),
-    where: 'id = ?',
-    whereArgs: [relato.id],
-  );
-}
+  // Atualiza os dados de um relato existente.
+  Future<int> atualizarRelato(Relato relato) async {
+    final db = await database;
+
+    return await db.update(
+      'relatos',
+      relato.toMap(),
+      where: 'id = ?',
+      whereArgs: [relato.id],
+    );
+  }
 }
