@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -23,17 +24,35 @@ class _VisualizadorMidiaState extends State<VisualizadorMidia> {
 
   Future<void> _iniciarVideo() async {
     final controller = VideoPlayerController.file(File(widget.caminhoVideo!));
+
     _video = controller;
+
     try {
       await controller.initialize();
-      if (mounted) setState(() {});
+
+      if (!mounted) return;
+
+      controller.addListener(_atualizarVideo);
+
+      setState(() {});
     } catch (_) {
-      if (mounted) setState(() => _erroVideo = 'Não foi possível abrir o vídeo.');
+      if (mounted) {
+        setState(() {
+          _erroVideo = 'Não foi possível abrir o vídeo.';
+        });
+      }
+    }
+  }
+
+  void _atualizarVideo() {
+    if (mounted) {
+      setState(() {});
     }
   }
 
   @override
   void dispose() {
+    _video?.removeListener(_atualizarVideo);
     _video?.dispose();
     super.dispose();
   }
@@ -77,8 +96,9 @@ class _VisualizadorMidiaState extends State<VisualizadorMidia> {
                   }
                   if (mounted) setState(() {});
                 },
-                icon: Icon(controller.value.isPlaying
-                    ? Icons.pause : Icons.play_arrow),
+                icon: Icon(
+                  controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                ),
               ),
             ],
           ],
