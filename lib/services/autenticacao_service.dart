@@ -1,34 +1,38 @@
-
+import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 
 class AutenticacaoService {
   final LocalAuthentication _auth = LocalAuthentication();
 
+  // Verifica se o dispositivo suporta autenticação local.
+  Future<bool> dispositivoSuportaAutenticacao() async {
+    try {
+      return await _auth.isDeviceSupported();
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  // Solicita autenticação antes de acessar os relatos.
   Future<bool> autenticar() async {
     try {
-      final bool possuiBiometria =
-      await _auth.canCheckBiometrics;
-
       final bool dispositivoSuportado =
-      await _auth.isDeviceSupported();
+          await dispositivoSuportaAutenticacao();
 
-      if (!possuiBiometria || !dispositivoSuportado) {
+      if (!dispositivoSuportado) {
         return false;
       }
 
-      final biometrias =
-      await _auth.getAvailableBiometrics();
-
-      if (biometrias.isEmpty) {
-        return false;
-      }
-
-      return await _auth.authenticate(
+      final bool autenticado = await _auth.authenticate(
         localizedReason:
-        'Confirme sua identidade para acessar seus lembretes.',
-        biometricOnly: true,
+            'Confirme sua identidade para acessar seus lembretes.',
+        biometricOnly: false,
         persistAcrossBackgrounding: true,
       );
+
+      return autenticado;
+    } on PlatformException {
+      return false;
     } catch (e) {
       return false;
     }

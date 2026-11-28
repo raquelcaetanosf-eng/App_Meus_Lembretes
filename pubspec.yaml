@@ -1,5 +1,5 @@
 name: meus_lembretes
-description: "A new Flutter project."
+description: "Aplicativo móvel para registro e armazenamento de relatos pessoais, com autenticação local e suporte a anexos de fotos e vídeos."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -40,6 +40,7 @@ dependencies:
   image_picker: ^1.2.4
   path_provider: ^2.1.6
   local_auth: ^3.0.2
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
